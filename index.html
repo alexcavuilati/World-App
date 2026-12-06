@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Claude Usage Studio</title>
+    <meta name="description" content="A private, free companion for planning Claude prompts and tracking usage." />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Claude Usage Studio home">
+        <span class="brand-mark">C</span>
+        <span>Usage Studio</span>
+      </a>
+
+      <nav class="nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="dashboard"><span>▦</span> Overview</button>
+        <button class="nav-item" data-view="prompts"><span>✦</span> Prompt library</button>
+        <button class="nav-item" data-view="projects"><span>◇</span> Projects</button>
+        <button class="nav-item" data-view="settings"><span>⚙</span> Settings</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="avatar">A</div>
+        <div><strong>Personal workspace</strong><small>Stored locally</small></div>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <button class="mobile-menu" aria-label="Open menu">☰</button>
+        <div>
+          <p class="eyebrow">WORKSPACE</p>
+          <h1 id="page-title">Overview</h1>
+        </div>
+        <button class="primary" id="quick-prompt">+ New prompt</button>
+      </header>
+
+      <section class="view active" id="dashboard-view">
+        <div class="hero">
+          <div>
+            <p class="hero-kicker">THIS WEEK</p>
+            <h2>Build more. Waste less.</h2>
+            <p>Plan prompts, estimate context, and keep your best work close.</p>
+          </div>
+          <div class="usage-ring" style="--progress:68">
+            <div><strong id="ring-value">68%</strong><span>of plan</span></div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card"><span>Estimated tokens</span><strong id="token-stat">24.8k</strong><small class="positive">↗ 12% this week</small></article>
+          <article class="stat-card"><span>Saved prompts</span><strong id="prompt-stat">12</strong><small>Across 4 templates</small></article>
+          <article class="stat-card"><span>Active projects</span><strong id="project-stat">3</strong><small>1 updated today</small></article>
+          <article class="stat-card"><span>Context efficiency</span><strong id="efficiency-stat">84%</strong><small class="positive">Top 16%</small></article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">ACTIVITY</p><h3>Token usage</h3></div><select id="chart-range"><option>Last 7 days</option><option>Last 30 days</option></select></div>
+            <div class="chart">
+              <div class="grid-lines"><i></i><i></i><i></i><i></i></div>
+              <div class="bars" id="bars"></div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">QUICK START</p><h3>Optimize a prompt</h3></div></div>
+            <textarea id="quick-input" rows="5" placeholder="Paste a prompt or describe the task…"></textarea>
+            <div class="quick-meta"><span id="quick-count">0 words</span><button class="text-button" id="analyze-button">Analyze prompt →</button></div>
+            <div class="analysis hidden" id="analysis"></div>
+          </article>
+        </div>
+
+        <article class="panel recent-panel">
+          <div class="panel-heading"><div><p class="eyebrow">RECENT</p><h3>Recent prompts</h3></div><button class="text-button" data-view-link="prompts">View library →</button></div>
+          <div class="prompt-list" id="recent-prompts"></div>
+        </article>
+      </section>
+
+      <section class="view" id="prompts-view">
+        <div class="toolbar"><input id="prompt-search" type="search" placeholder="Search prompts…" /><button class="primary" id="add-prompt">+ Save prompt</button></div>
+        <div class="prompt-grid" id="prompt-grid"></div>
+      </section>
+
+      <section class="view" id="projects-view">
+        <div class="toolbar"><h2>Your projects</h2><button class="primary" id="add-project">+ New project</button></div>
+        <div class="project-grid" id="project-grid"></div>
+      </section>
+
+      <section class="view" id="settings-view">
+        <div class="settings-grid">
+          <article class="panel"><h3>Usage targets</h3><label>Weekly token target<input id="target-input" type="number" min="1000" step="1000" value="36000" /></label><label>Theme<select id="theme-input"><option value="light">Light</option><option value="dark">Dark</option></select></label><button class="primary" id="save-settings">Save settings</button></article>
+          <article class="panel"><h3>Privacy & data</h3><p>Your workspace is stored only in this browser. No prompts are sent to a server.</p><button class="secondary" id="export-data">Export data</button><button class="danger" id="clear-data">Clear local data</button></article>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="prompt-dialog">
+      <form method="dialog" id="prompt-form">
+        <div class="dialog-heading"><h2>Save a prompt</h2><button value="cancel" aria-label="Close">×</button></div>
+        <label>Title<input id="prompt-title" required placeholder="e.g. Code review assistant" /></label>
+        <label>Category<select id="prompt-category"><option>Writing</option><option>Coding</option><option>Analysis</option><option>Research</option></select></label>
+        <label>Prompt<textarea id="prompt-content" required rows="7" placeholder="Write or paste your prompt…"></textarea></label>
+        <button class="primary" value="default" id="prompt-submit">Save prompt</button>
+      </form>
+    </dialog>
+
+    <dialog id="project-dialog">
+      <form method="dialog" id="project-form">
+        <div class="dialog-heading"><h2>New project</h2><button value="cancel" aria-label="Close">×</button></div>
+        <label>Name<input id="project-name" required placeholder="e.g. Launch campaign" /></label>
+        <label>Notes<textarea id="project-notes" rows="5" placeholder="Context, goals, or reusable instructions…"></textarea></label>
+        <button class="primary" value="default" id="project-submit">Create project</button>
+      </form>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
